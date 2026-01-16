@@ -1,0 +1,118 @@
+// CSS Variables
+:root {
+  --primary-color: #409eff;
+  --success-color: #67c23a;
+  --warning-color: #e6a23c;
+  --danger-color: #f56c6c;
+  --info-color: #909399;
+
+  --bg-color: #f5f7fa;
+  --card-bg: #ffffff;
+  --border-color: #ebeef5;
+
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #c0c4cc;
+
+  --shadow-base: 0 2px 12px rgba(0, 0, 0, 0.1);
+  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --radius-base: 8px;
+  --radius-small: 4px;
+
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+// Reset
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background-color: var(--bg-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Card base style
+.card {
+  background-color: var(--card-bg);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-base);
+  padding: var(--spacing-lg);
+}
+
+// Element Plus overrides
+.el-button--primary {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+
+  &:hover {
+    --el-button-hover-bg-color: #66b1ff;
+    --el-button-hover-border-color: #66b1ff;
+  }
+}
+
+// Upload area custom styles
+.upload-dragger {
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-base);
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: var(--primary-color);
+    background-color: #f0f7ff;
+  }
+}
+
+// Progress bar custom
+.el-progress-bar__outer {
+  border-radius: 100px;
+}
+
+.el-progress-bar__inner {
+  border-radius: 100px;
+}
+
+// Table custom
+.el-table {
+  --el-table-border-color: var(--border-color);
+  --el-table-header-bg-color: #fafafa;
+
+  th.el-table__cell {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+// Scrollbar
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c0c4cc;
+  border-radius: 3px;
+
+  &:hover {
+    background-color: #909399;
+  }
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f5f7fa;
+}
