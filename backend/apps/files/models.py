@@ -31,6 +31,14 @@ class FileRecord(models.Model):
         null=True,
         blank=True
     )
+    task = models.ForeignKey(
+        'tasks.CollectionTask',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='files',
+        verbose_name='关联收集任务'
+    )
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='上传时间'
