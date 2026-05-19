@@ -5,6 +5,7 @@ from django.urls import path, include
 
 urlpatterns = [
     path('api/', include('apps.files.urls')),
+    path('api/', include('apps.tasks.urls')),
 ]
 
 if settings.DEBUG:

@@ -17,5 +17,11 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    historyApiFallback: {
+      rewrites: [
+        { from: /^\/c\/.*$/, to: "/index.html" },
+        { from: /^\/tasks\/.*$/, to: "/index.html" },
+      ],
+    },
   },
 });
