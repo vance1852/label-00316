@@ -1,16 +1,14 @@
 <template>
   <div class="app">
-    <!-- Animated Background -->
     <div class="bg-decoration">
       <div class="blob blob-1"></div>
       <div class="blob blob-2"></div>
       <div class="blob blob-3"></div>
     </div>
     
-    <!-- Header -->
     <header class="header">
       <div class="header-content">
-        <div class="logo">
+        <router-link to="/" class="logo" style="text-decoration: none;">
           <div class="logo-icon">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -19,40 +17,29 @@
             </svg>
           </div>
           <span class="logo-text">FileFlow</span>
-        </div>
-        <div class="header-badge">
-          <span class="badge-dot"></span>
-          <span>安全传输</span>
+        </router-link>
+        <div class="header-right">
+          <router-link to="/tasks" class="nav-link" active-class="nav-link-active">
+            <el-icon><FolderOpened /></el-icon>
+            <span>收集任务</span>
+          </router-link>
+          <div class="header-badge">
+            <span class="badge-dot"></span>
+            <span>安全传输</span>
+          </div>
         </div>
       </div>
     </header>
     
-    <!-- Hero Section -->
-    <section class="hero">
-      <h1 class="hero-title">
-        轻松上传，<span class="text-gradient">安全存储</span>
-      </h1>
-      <p class="hero-subtitle">
-        无需登录，拖拽即传。支持任意文件类型，最大 100MB
-      </p>
-    </section>
+    <router-view />
     
-    <!-- Main Content - Vertical Layout -->
-    <main class="main">
-      <div class="content-wrapper">
-        <FileUpload />
-        <FileHistory />
-      </div>
-    </main>
-    
-    <!-- Footer -->
     <footer class="footer">
       <div class="footer-content">
-        <p>© 2024 FileFlow · 安全便捷的文件收集服务</p>
+        <p>&copy; 2024 FileFlow &middot; 安全便捷的文件收集服务</p>
         <div class="footer-links">
-          <span>🔒 端到端加密</span>
-          <span>⚡ 极速传输</span>
-          <span>🌍 全球可用</span>
+          <span>&#x1F512; 端到端加密</span>
+          <span>&#x26A1; 极速传输</span>
+          <span>&#x1F30D; 全球可用</span>
         </div>
       </div>
     </footer>
@@ -60,8 +47,7 @@
 </template>
 
 <script setup>
-import FileUpload from './components/FileUpload.vue'
-import FileHistory from './components/FileHistory.vue'
+import { FolderOpened } from '@element-plus/icons-vue'
 </script>
 
 <style lang="scss" scoped>
@@ -73,7 +59,6 @@ import FileHistory from './components/FileHistory.vue'
   overflow-x: hidden;
 }
 
-// Animated Background - Blue Theme
 .bg-decoration {
   position: fixed;
   inset: 0;
@@ -118,7 +103,6 @@ import FileHistory from './components/FileHistory.vue'
   }
 }
 
-// Header
 .header {
   position: relative;
   z-index: 10;
@@ -189,6 +173,35 @@ import FileHistory from './components/FileHistory.vue'
   }
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.06);
+  }
+
+  &-active {
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.1);
+  }
+}
+
 .header-badge {
   display: flex;
   align-items: center;
@@ -219,71 +232,6 @@ import FileHistory from './components/FileHistory.vue'
   }
 }
 
-// Hero
-.hero {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  padding: var(--space-8) var(--space-4) var(--space-6);
-  
-  @media (min-width: 768px) {
-    padding: var(--space-12) var(--space-6) var(--space-8);
-  }
-}
-
-.hero-title {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin-bottom: var(--space-3);
-  letter-spacing: -0.03em;
-  
-  @media (min-width: 768px) {
-    font-size: 40px;
-    margin-bottom: var(--space-4);
-  }
-  
-  @media (min-width: 1024px) {
-    font-size: 48px;
-  }
-}
-
-.hero-subtitle {
-  font-size: 15px;
-  color: var(--text-secondary);
-  max-width: 500px;
-  margin: 0 auto;
-  
-  @media (min-width: 768px) {
-    font-size: 18px;
-  }
-}
-
-// Main - Vertical Layout
-.main {
-  position: relative;
-  z-index: 10;
-  flex: 1;
-  padding: 0 var(--space-4) var(--space-8);
-  
-  @media (min-width: 768px) {
-    padding: 0 var(--space-6) var(--space-12);
-  }
-}
-
-.content-wrapper {
-  max-width: 900px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  
-  @media (min-width: 768px) {
-    gap: var(--space-8);
-  }
-}
-
-// Footer
 .footer {
   position: relative;
   z-index: 10;
@@ -330,7 +278,6 @@ import FileHistory from './components/FileHistory.vue'
   }
 }
 
-// Animations
 @keyframes float {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
   25% { transform: translate(20px, -20px) rotate(5deg); }
