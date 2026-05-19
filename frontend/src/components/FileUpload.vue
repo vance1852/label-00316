@@ -1,5 +1,12 @@
 <template>
   <div class="upload-card">
+    <div v-if="task" class="task-hint">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M13 16H7V18H13V16ZM17 12H7V14H17V12ZM17 8H7V10H17V8ZM21 19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H9L11 6H19C20.1 6 21 6.9 21 8V19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>{{ limitHint }}</span>
+    </div>
+    
     <!-- Upload Zone -->
     <div 
       class="upload-zone"
@@ -45,7 +52,7 @@
         <p v-if="!selectedFile">
           或 <span class="link">点击浏览</span> 选择文件
         </p>
-        <p class="hint">支持任意格式，最大 100MB</p>
+        <p class="hint">{{ generalHint }}</p>
       </div>
     </div>
     
@@ -98,11 +105,20 @@
 </template>
 
 <script setup>
-import { ref, markRaw } from 'vue'
+import { ref, markRaw, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Document, Picture, VideoPlay, Headset, FolderOpened } from '@element-plus/icons-vue'
 import { uploadFile } from '@/api/file'
 import { useFileStore } from '@/stores/file'
+
+const props = defineProps({
+  task: {
+    type: Object,
+    default: null
+  }
+})
+
+const emit = defineEmits(['success'])
 
 const fileStore = useFileStore()
 
@@ -111,6 +127,49 @@ const selectedFile = ref(null)
 const uploading = ref(false)
 const uploadProgress = ref(0)
 const isDragover = ref(false)
+
+const maxSize = computed(() => {
+  if (props.task) {
+    return props.task.max_file_size
+  }
+  return 100 * 1024 * 1024
+})
+
+const maxSizeMB = computed(() => Math.round(maxSize.value / (1024 * 1024)))
+
+const generalHint = computed(() => {
+  if (props.task) {
+    return `支持格式：${getTypeLabels(props.task.allowed_file_types_list).join('、')}，单文件不超过 ${maxSizeMB.value}MB`
+  }
+  return '支持任意格式，最大 100MB'
+})
+
+const limitHint = computed(() => {
+  if (!props.task) return ''
+  
+  const hints = []
+  const types = getTypeLabels(props.task.allowed_file_types_list)
+  hints.push(`仅支持 ${types.join('、')} 格式`)
+  hints.push(`单文件不超过 ${maxSizeMB.value}MB`)
+  
+  if (props.task.max_file_count > 0) {
+    hints.push(`还可上传 ${Math.max(0, props.task.max_file_count - props.task.file_count)} 个文件`)
+  }
+  
+  return hints.join(' · ')
+})
+
+function getTypeLabels(types) {
+  const labelMap = {
+    image: '图片',
+    document: '文档',
+    video: '视频',
+    audio: '音频',
+    archive: '压缩包',
+    all: '全部'
+  }
+  return types.map(t => labelMap[t] || t)
+}
 
 function triggerFileInput() {
   if (!uploading.value) {
@@ -130,8 +189,8 @@ function handleDrop(e) {
 }
 
 function validateAndSetFile(file) {
-  if (file.size > 100 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过 100MB')
+  if (file.size > maxSize.value) {
+    ElMessage.error(`文件大小不能超过 ${maxSizeMB.value}MB`)
     return
   }
   selectedFile.value = file
@@ -176,12 +235,10 @@ async function startUpload() {
   uploading.value = true
   uploadProgress.value = 0
   
-  // 模拟进度动画，让用户能看到进度条
   const simulateProgress = () => {
     return new Promise((resolve) => {
       let progress = 0
       const interval = setInterval(() => {
-        // 快速增长到 70%，然后变慢
         if (progress < 70) {
           progress += Math.random() * 20 + 10
         } else if (progress < 90) {
@@ -200,16 +257,14 @@ async function startUpload() {
   }
   
   try {
-    // 同时开始模拟进度和实际上传
+    const taskCode = props.task ? props.task.task_code : null
     const [, res] = await Promise.all([
       simulateProgress(),
-      uploadFile(selectedFile.value, () => {})
+      uploadFile(selectedFile.value, () => {}, taskCode)
     ])
     
-    // 上传完成，进度到 100%
     uploadProgress.value = 100
     
-    // 等待一下让用户看到 100%
     await new Promise(r => setTimeout(r, 300))
     
     ElMessage({
@@ -219,14 +274,16 @@ async function startUpload() {
       showClose: true
     })
     
-    // 先清除文件，再添加到列表，避免闪现
     clearFile()
     uploading.value = false
     
-    // 延迟添加到列表
-    setTimeout(() => {
-      fileStore.addFile(res.data)
-    }, 100)
+    if (props.task) {
+      emit('success', res.data)
+    } else {
+      setTimeout(() => {
+        fileStore.addFile(res.data)
+      }, 100)
+    }
     
     return
   } catch (error) {
@@ -244,6 +301,24 @@ async function startUpload() {
   box-shadow: var(--shadow-lg), var(--shadow-glow);
   border: 1px solid var(--border-light);
   overflow: hidden;
+}
+
+.task-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: rgba(37, 99, 235, 0.05);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13px;
+  color: var(--text-secondary);
+  
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--primary-color);
+  }
 }
 
 .upload-zone {
@@ -493,19 +568,11 @@ async function startUpload() {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    
-    @media (min-width: 768px) {
-      font-size: 15px;
-    }
   }
   
   .file-meta {
     font-size: 12px;
     color: var(--text-secondary);
-    
-    @media (min-width: 768px) {
-      font-size: 13px;
-    }
   }
 }
 

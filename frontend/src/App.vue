@@ -8,9 +8,9 @@
     </div>
     
     <!-- Header -->
-    <header class="header">
+    <header class="header" v-if="!isTaskUploadPage">
       <div class="header-content">
-        <div class="logo">
+        <router-link to="/" class="logo">
           <div class="logo-icon">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -19,34 +19,25 @@
             </svg>
           </div>
           <span class="logo-text">FileFlow</span>
-        </div>
-        <div class="header-badge">
-          <span class="badge-dot"></span>
-          <span>安全传输</span>
-        </div>
+        </router-link>
+        <nav class="nav">
+          <router-link to="/" class="nav-link" :class="{ active: route.path === '/' }">
+            快速上传
+          </router-link>
+          <router-link to="/tasks" class="nav-link" :class="{ active: route.path.startsWith('/tasks') }">
+            收集任务
+          </router-link>
+        </nav>
       </div>
     </header>
     
-    <!-- Hero Section -->
-    <section class="hero">
-      <h1 class="hero-title">
-        轻松上传，<span class="text-gradient">安全存储</span>
-      </h1>
-      <p class="hero-subtitle">
-        无需登录，拖拽即传。支持任意文件类型，最大 100MB
-      </p>
-    </section>
-    
-    <!-- Main Content - Vertical Layout -->
-    <main class="main">
-      <div class="content-wrapper">
-        <FileUpload />
-        <FileHistory />
-      </div>
+    <!-- Main Content -->
+    <main class="app-main">
+      <router-view />
     </main>
     
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer" v-if="!isTaskUploadPage">
       <div class="footer-content">
         <p>© 2024 FileFlow · 安全便捷的文件收集服务</p>
         <div class="footer-links">
@@ -60,8 +51,12 @@
 </template>
 
 <script setup>
-import FileUpload from './components/FileUpload.vue'
-import FileHistory from './components/FileHistory.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+const isTaskUploadPage = computed(() => route.path.startsWith('/c/'))
 </script>
 
 <style lang="scss" scoped>
@@ -133,7 +128,7 @@ import FileHistory from './components/FileHistory.vue'
 }
 
 .header-content {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -144,6 +139,7 @@ import FileHistory from './components/FileHistory.vue'
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  text-decoration: none;
   
   @media (min-width: 768px) {
     gap: var(--space-3);
@@ -189,98 +185,38 @@ import FileHistory from './components/FileHistory.vue'
   }
 }
 
-.header-badge {
+.nav {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  background: rgba(16, 185, 129, 0.1);
-  border-radius: var(--radius-full);
-  font-size: 12px;
+  gap: var(--space-4);
+}
+
+.nav-link {
+  padding: var(--space-2) var(--space-4);
+  font-size: 14px;
   font-weight: 500;
-  color: var(--success-color);
-  
-  @media (min-width: 768px) {
-    padding: var(--space-2) var(--space-4);
-    font-size: 13px;
-  }
-}
-
-.badge-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--success-color);
-  border-radius: 50%;
-  animation: pulse-ring 2s ease-out infinite;
-  
-  @media (min-width: 768px) {
-    width: 8px;
-    height: 8px;
-  }
-}
-
-// Hero
-.hero {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  padding: var(--space-8) var(--space-4) var(--space-6);
-  
-  @media (min-width: 768px) {
-    padding: var(--space-12) var(--space-6) var(--space-8);
-  }
-}
-
-.hero-title {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin-bottom: var(--space-3);
-  letter-spacing: -0.03em;
-  
-  @media (min-width: 768px) {
-    font-size: 40px;
-    margin-bottom: var(--space-4);
-  }
-  
-  @media (min-width: 1024px) {
-    font-size: 48px;
-  }
-}
-
-.hero-subtitle {
-  font-size: 15px;
   color: var(--text-secondary);
-  max-width: 500px;
-  margin: 0 auto;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
   
-  @media (min-width: 768px) {
-    font-size: 18px;
+  &:hover {
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.05);
+  }
+  
+  &.active {
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.1);
   }
 }
 
-// Main - Vertical Layout
-.main {
-  position: relative;
-  z-index: 10;
+// Main Content
+.app-main {
   flex: 1;
-  padding: 0 var(--space-4) var(--space-8);
-  
-  @media (min-width: 768px) {
-    padding: 0 var(--space-6) var(--space-12);
-  }
-}
-
-.content-wrapper {
-  max-width: 900px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  
-  @media (min-width: 768px) {
-    gap: var(--space-8);
-  }
+  position: relative;
+  z-index: 5;
 }
 
 // Footer
@@ -298,7 +234,7 @@ import FileHistory from './components/FileHistory.vue'
 }
 
 .footer-content {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -336,11 +272,5 @@ import FileHistory from './components/FileHistory.vue'
   25% { transform: translate(20px, -20px) rotate(5deg); }
   50% { transform: translate(-10px, 20px) rotate(-5deg); }
   75% { transform: translate(-20px, -10px) rotate(3deg); }
-}
-
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 </style>
