@@ -8,6 +8,24 @@ COLLATE utf8mb4_unicode_ci;
 
 USE file_collector;
 
+-- 收集任务表
+CREATE TABLE IF NOT EXISTS collection_task (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    title VARCHAR(200) NOT NULL COMMENT '任务标题',
+    description TEXT COMMENT '描述说明',
+    code VARCHAR(8) NOT NULL COMMENT '短链接标识',
+    deadline DATETIME DEFAULT NULL COMMENT '截止时间',
+    allowed_file_types JSON COMMENT '允许的文件类型',
+    max_file_size INT NOT NULL DEFAULT 100 COMMENT '单文件大小限制(MB)',
+    max_file_count INT NOT NULL DEFAULT 100 COMMENT '最大收集文件数',
+    status VARCHAR(10) NOT NULL DEFAULT 'active' COMMENT '状态: active/closed',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    
+    UNIQUE INDEX idx_code (code),
+    INDEX idx_status (status),
+    INDEX idx_created_at (created_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收集任务表';
+
 -- 文件记录表
 CREATE TABLE IF NOT EXISTS file_record (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
@@ -17,8 +35,11 @@ CREATE TABLE IF NOT EXISTS file_record (
     file_size BIGINT NOT NULL COMMENT '文件大小(bytes)',
     file_type VARCHAR(100) DEFAULT '' COMMENT '文件MIME类型',
     uploader_ip VARCHAR(45) DEFAULT NULL COMMENT '上传者IP地址',
+    task_id BIGINT DEFAULT NULL COMMENT '所属收集任务ID',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
     
     INDEX idx_created_at (created_at DESC),
-    INDEX idx_file_type (file_type)
+    INDEX idx_file_type (file_type),
+    INDEX idx_task_id (task_id),
+    CONSTRAINT fk_file_task FOREIGN KEY (task_id) REFERENCES collection_task(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文件上传记录表';
